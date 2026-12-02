@@ -4,6 +4,16 @@ const home = new URL("./", location.href);
 const prefix = "factory-visits:" + home.pathname;
 const sessionKey = prefix + ":session";
 const returnKey = prefix + ":sign-in";
+const themeKey = "kec-factory-visits:theme";
+function savedTheme() {
+  try { return localStorage.getItem(themeKey); } catch { return null; }
+}
+function applyTheme(theme) {
+  if (theme !== "light" && theme !== "dark") return;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f7f8f6" : "#101412");
+}
+applyTheme(savedTheme());
 const logos = ["/assets/kec-logo-compact.png", "/assets/kec-logo.png"];
 const tokenFormat = /^[A-Za-z0-9_-]{43}$/;
 const encode = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -26,6 +36,8 @@ async function startSignIn(server) {
   sessionStorage.setItem(returnKey, JSON.stringify({ verifier, state, route: safeRoute(location.hash) }));
   const login = new URL("/pages/sign-in", server);
   login.search = new URLSearchParams({ challenge, state });
+  const theme = savedTheme();
+  if (theme === "light" || theme === "dark") login.searchParams.set("theme", theme);
   location.replace(login.href);
 }
 
@@ -42,6 +54,11 @@ async function exchange(server, callback) {
   if (!response.ok) throw Error("Sign-in could not be completed. Try again to start a new session.");
   const result = await response.json();
   if (!tokenFormat.test(result.session) || !Number.isFinite(result.expires)) throw Error("Invalid sign-in response.");
+  const theme = callback.get("theme");
+  if (theme === "light" || theme === "dark") {
+    applyTheme(theme);
+    try { localStorage.setItem(themeKey, theme); } catch { /* Keep this tab's selection. */ }
+  }
   sessionStorage.setItem(sessionKey, JSON.stringify(result));
 }
 

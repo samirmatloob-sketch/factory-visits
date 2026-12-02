@@ -5,4 +5,7 @@ body { margin: 0; }
 .entry .department { margin: 0 0 8px; color: #bfcdbe; font-size: .9rem; }
 .entry h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -.04em; margin: 0 0 12px; }
 .entry p { margin: 0; }
+:root[data-theme="light"] { color-scheme: light; background: #f7f8f6; color: #203429; }
+[data-theme="light"] .entry section { background: #fff; border-color: #c8d4cb; border-top-color: #527457; }
+[data-theme="light"] .entry .department { color: #506456; }
 .entry button { color: #172318; background: #c5d9b9; border: 0; padding: 10px 16px; border-radius: 6px; margin-top: 20px; font: inherit; cursor: pointer; }

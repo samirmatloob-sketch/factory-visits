@@ -1,2 +1,1 @@
-// Set this to the HTTPS origin shown by Wrangler after deploying the private backend.
-export const backendOrigin = "";
+export const backendOrigin = "https://kec-factory-visits-service.pages.dev";
